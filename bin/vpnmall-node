@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Runs the vpnmall-node CLI inside the container.
+if ! docker ps --format '{{.Names}}' | grep -qx vpnmall-node; then
+    echo "vpnmall-node is not running (cd /opt/vpnmall-node && docker compose up -d)" >&2
+    exit 1
+fi
+if [ -t 0 ] && [ -t 1 ]; then flags=-it; else flags=-i; fi
+exec docker exec $flags vpnmall-node python3 -m vpnmall_node.cli "$@"

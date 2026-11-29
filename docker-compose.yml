@@ -1,0 +1,21 @@
+services:
+  vpnmall-node:
+    # Built LOCALLY from the Dockerfile next to this file (`docker compose up -d --build`, which install.sh runs). The tag
+    # below is only a local name: no image is ever pulled for the node itself.
+    image: vpnmall-node:local
+    build: .
+    container_name: vpnmall-node
+    network_mode: host
+    restart: unless-stopped
+    pids_limit: 100000  # a high cap on purpose: with none, systemd gives a container a default of about 15 % of the system's thread limit (4538 here), which a busy node reaches. (-1 does not lift it.)
+    cap_add:
+      - NET_ADMIN
+      - SYS_PTRACE  # lets `ss -p` see which process owns a connection (the online list)
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    environment:
+      # Optional overrides (read from /opt/vpnmall-node/.env or the shell); empty = use data/config.json. Comma separated IPs/CIDRs (see install.sh).
+      - ALLOWED_PANEL_IPS=${ALLOWED_PANEL_IPS:-}
+      - TRUSTED_TUNNEL_IPS=${TRUSTED_TUNNEL_IPS:-}
+    volumes:
+      - ./data:/data
